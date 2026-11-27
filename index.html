@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Model Building | Stern–Gerlach Experiment</title>
+<style>
+:root{--ink:#17243a;--muted:#53647b;--blue:#2864d7;--pale:#edf4ff;--line:#d5dfed;--gold:#e7a52b;--red:#d84d4d;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:#eaf0fb;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{padding:22px 5vw 14px;background:#f7faff;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--blue);font-weight:bold}
+h1{font-size:clamp(24px,3vw,36px);margin:8px 0 5px}header p{margin:0;color:var(--muted)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:15px 5vw;background:#eaf0fb;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;border:1px solid #c7d3e5;background:#fff;color:#34445c;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:600}
+nav button.active{background:var(--blue);color:white;border-color:var(--blue)}
+main{max-width:1400px;margin:22px auto;padding:0 22px}
+.stage{display:none;grid-template-columns:minmax(300px, .88fr) minmax(360px,1.12fr);gap:22px;align-items:stretch}
+.stage.active{display:grid}
+.panel{background:#f8fbff;border:1px solid var(--line);border-radius:16px;padding:25px;min-height:510px;box-shadow:0 5px 20px #23395b0a}
+.panel h2{font-size:28px;margin:0 0 15px}.panel p,.panel li{font-size:17px;line-height:1.55;color:#26364d}
+.panel ul{padding-left:22px}.prompt{background:#fff5df;border-left:4px solid var(--gold);padding:13px 15px;border-radius:8px;margin-top:18px;color:#5e471b;line-height:1.5}
+.visual{background:#f8fbff;border:1px solid var(--line);border-radius:16px;padding:18px;min-height:510px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.visual svg{width:100%;height:auto;max-height:390px}
+.controls{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+label{display:block;font-weight:600;margin:9px 0 5px;color:#33445e}input[type=range]{width:100%;accent-color:var(--blue)}
+.value{color:var(--blue);font-variant-numeric:tabular-nums;font-weight:bold}
+.equation{background:#f0f5ff;border:1px solid #d7e4fb;border-radius:10px;padding:14px;text-align:center;font-size:clamp(18px,2vw,25px);margin:15px 0;color:#152c55}
+.small{font-size:13px;color:var(--muted);line-height:1.45}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.actions button,.next{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer}
+.actions button.secondary{background:#e8eef8;color:#243852}
+.readout{background:#f1f8f5;border:1px solid #cce6d9;padding:12px;border-radius:9px;margin-top:12px;line-height:1.5}
+.stagefooter{max-width:1400px;margin:0 auto 30px;padding:0 22px;display:flex;justify-content:space-between;gap:10px}
+.stagefooter button{padding:12px 18px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:bold;cursor:pointer}
+.stagefooter button:disabled{opacity:.35;cursor:not-allowed}
+canvas{width:100%;height:300px;background:#fff;border:1px solid var(--line);border-radius:10px}
+@media(max-width:850px){.stage.active{grid-template-columns:1fr}.panel,.visual{min-height:0}.visual{min-height:350px}nav{position:static}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">Interactive physics learning resource</div>
+ <h1>Mathematical and Computational Model Building</h1>
+ <p>The Stern–Gerlach experiment · From experimental reality to a two-state quantum model</p>
+</header>
+<nav id="nav"></nav>
+<main>
+<section class="stage active" data-title="Reality">
+ <article class="panel">
+  <h2>01 · Starting with reality</h2>
+  <p>A beam of silver atoms is sent through a region where the magnetic field is non-uniform. A detector records where the atoms arrive.</p>
+  <ul><li>What happens when the magnetic field is switched off?</li><li>What changes when a field gradient is applied?</li><li>How many distinct groups appear on the detector?</li></ul>
+  <div class="prompt"><b>Think about it:</b> If the atoms behaved like tiny classical magnetic dipoles with arbitrary orientations, what pattern would you expect?</div>
+  <div class="controls">
+   <label for="gradientReality">Magnetic-field gradient: <span class="value" id="grVal">0.0</span> (arbitrary units)</label>
+   <input id="gradientReality" type="range" min="0" max="100" value="65">
+   <div class="small">Move the slider to switch on the field gradient and observe the beam.</div>
+  </div>
+ </article>
+ <div class="visual">
+  <svg viewBox="0 0 700 390" role="img" aria-label="Schematic Stern-Gerlach apparatus">
+   <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#53647b"/></marker></defs>
+   <rect x="25" y="150" width="125" height="90" rx="12" fill="#dce8fa" stroke="#8298b8" stroke-width="2"/><text x="87" y="190" text-anchor="middle" font-size="17" fill="#233c60">Oven</text><text x="87" y="213" text-anchor="middle" font-size="13" fill="#53647b">Silver atoms</text>
+   <path d="M150 195 H260" stroke="#d39a26" stroke-width="5" stroke-linecap="round"/><path d="M260 195 H370" stroke="#d39a26" stroke-width="5" stroke-linecap="round"/>
+   <rect x="275" y="80" width="95" height="230" rx="8" fill="#dce2eb" stroke="#6d7d92" stroke-width="2"/><text x="322" y="65" text-anchor="middle" font-size="15" fill="#34445c">Non-uniform B</text>
+   <path d="M285 110 H360 M285 280 H360" stroke="#667b9a" stroke-width="12" stroke-linecap="round"/>
+   <g id="beamPaths"><path id="upperBeam" d="M370 195 Q470 195 585 195" stroke="#d39a26" stroke-width="4" fill="none"/><path id="lowerBeam" d="M370 195 Q470 195 585 195" stroke="#d39a26" stroke-width="4" fill="none"/></g>
+   <rect x="585" y="75" width="75" height="240" rx="8" fill="#e6edf7" stroke="#53647b" stroke-width="2"/><text x="622" y="55" text-anchor="middle" font-size="15" fill="#34445c">Detector</text>
+   <circle id="spotTop" cx="622" cy="195" r="7" fill="#2864d7"/><circle id="spotBottom" cx="622" cy="195" r="7" fill="#d84d4d"/>
+   <text x="350" y="355" text-anchor="middle" font-size="14" fill="#53647b">Schematic illustration · not to scale</text>
+  </svg>
+  <div class="readout" id="realityReadout">With no gradient, the beam remains undeflected.</div>
+ </div>
+</section>
+
+<section class="stage" data-title="Idealization">
+ <article class="panel">
+  <h2>02 · Idealization</h2>
+  <p>We simplify the real apparatus by retaining only the features needed to understand the deflection.</p>
+  <ul><li>Atoms have the same mass, <i>m</i>.</li><li>The incident beam is narrow and travels mainly along the x-direction.</li><li>The relevant field component is approximately along z.</li><li>The z-gradient is treated as constant within the interaction region.</li><li>The time spent in the field is represented by a fixed time, <i>t</i>.</li></ul>
+  <div class="prompt"><b>Discuss:</b> Which details of the laboratory apparatus can be ignored when calculating the vertical deflection?</div>
+  <div class="controls"><label for="ideal">Level of simplification: <span class="value" id="idealVal">50%</span></label><input id="ideal" type="range" min="0" max="100" value="50"><div class="small">Move the slider to move from a detailed apparatus to an idealized model.</div></div>
+ </article>
+ <div class="visual">
+  <svg viewBox="0 0 700 390"><g id="detailed"><rect x="35" y="130" width="115" height="100" rx="12" fill="#dce8fa" stroke="#8298b8" stroke-width="2"/><text x="92" y="185" text-anchor="middle" font-size="16" fill="#233c60">Atom source</text><path d="M150 180 H270" stroke="#d39a26" stroke-width="5"/><rect x="270" y="85" width="100" height="190" fill="#dce2eb" stroke="#6d7d92" stroke-width="2"/><text x="320" y="65" text-anchor="middle" font-size="15" fill="#34445c">Magnet</text><path d="M370 180 H610" stroke="#d39a26" stroke-width="4"/><rect x="610" y="90" width="55" height="180" fill="#e6edf7" stroke="#53647b" stroke-width="2"/></g><g id="idealized" opacity="0"><path d="M65 195 H635" stroke="#d39a26" stroke-width="5" stroke-linecap="round"/><rect x="285" y="105" width="130" height="180" rx="8" fill="#dce2eb" stroke="#6d7d92" stroke-width="2"/><path d="M300 135 H400 M300 255 H400" stroke="#667b9a" stroke-width="12" stroke-linecap="round"/><text x="350" y="85" text-anchor="middle" font-size="17" fill="#34445c">Uniform gradient region</text><text x="350" y="335" text-anchor="middle" font-size="15" fill="#53647b">Narrow beam · fixed interaction time</text></g></svg>
+  <div class="readout" id="idealReadout">We are retaining the main parts of the apparatus.</div>
+ </div>
+</section>
+
+<section class="stage" data-title="Classical model">
+ <article class="panel">
+  <h2>03 · Constructing a classical model</h2>
+  <p>Begin with the potential energy of a magnetic dipole in a magnetic field:</p>
+  <div class="equation">U = − μ · B</div>
+  <p>For a field whose relevant component varies along z, the vertical force is obtained from the spatial change in potential energy.</p>
+  <div class="equation">F<sub>z</sub> = μ<sub>z</sub> (∂B<sub>z</sub>/∂z)</div>
+  <p>Using Newton's second law and assuming the force is constant during the interaction, with zero initial vertical velocity:</p>
+  <div class="equation">z = [ μ<sub>z</sub> / (2m) ] (∂B<sub>z</sub>/∂z) t²</div>
+  <div class="prompt"><b>Try it:</b> What happens to the deflection if the field gradient is doubled? What if the interaction time is doubled?</div>
+ </article>
+ <div class="visual">
+  <h3>Explore the classical deflection</h3>
+  <div class="controls">
+   <label>Magnetic moment component μ<sub>z</sub>: <span class="value" id="muVal">1.0</span></label><input id="mu" type="range" min="-2" max="2" step=".1" value="1">
+   <label>Field gradient: <span class="value" id="fieldVal">1.0</span></label><input id="field" type="range" min="0" max="3" step=".1" value="1">
+   <label>Interaction time t: <span class="value" id="timeVal">1.0</span></label><input id="time" type="range" min=".2" max="2" step=".1" value="1">
+  </div>
+  <div class="equation" id="deflection">z ∝ 0.50</div>
+  <svg viewBox="0 0 700 190"><path d="M40 95 H650" stroke="#9aabc1" stroke-width="2"/><path d="M80 95 H610" stroke="#d39a26" stroke-width="4"/><path id="classicalArrow" d="M350 95 V45" stroke="#2864d7" stroke-width="4"/><path id="classicalHead" d="M342 54 L350 40 L358 54" fill="none" stroke="#2864d7" stroke-width="4"/><text x="350" y="175" text-anchor="middle" fill="#53647b" font-size="14">Vertical deflection (schematic scale)</text></svg>
+  <div class="small">The numerical readout is proportional to the model expression; it is not a calibrated laboratory displacement.</div>
+ </div>
+</section>
+
+<section class="stage" data-title="Quantization">
+ <article class="panel">
+  <h2>04 · Where does the classical model fail?</h2>
+  <p>In a classical picture, magnetic moments can point in many directions. Their z-components can therefore take a continuous range of values.</p>
+  <p>That would produce a continuous spread of deflections. The Stern–Gerlach experiment instead shows two separated groups for silver atoms in the usual arrangement.</p>
+  <div class="prompt"><b>Question:</b> What does this tell us about the possible measured values of the z-component of the magnetic moment?</div>
+  <p>We represent the two observed outcomes by two allowed values:</p>
+  <div class="equation">μ<sub>z</sub> = μ<sub>1</sub>  or  μ<sub>2</sub></div>
+  <p>This is the step from a continuous classical prediction to a discrete measurement model.</p>
+  <p class="small">The two-spot observation motivates quantization of the measured component; by itself it does not uniquely establish the microscopic origin of the two outcomes.</p>
+ </article>
+ <div class="visual">
+  <h3>Compare the predicted detector patterns</h3>
+  <div class="actions"><button id="classicalBtn" class="secondary">Classical prediction</button><button id="quantumBtn">Observed two groups</button></div>
+  <canvas id="distribution" width="700" height="300"></canvas>
+  <div class="readout" id="distributionText">Choose a model to view its detector distribution.</div>
+ </div>
+</section>
+
+<section class="stage" data-title="Geometric model">
+ <article class="panel">
+  <h2>05 · Geometric representation</h2>
+  <p>To represent two distinct measurement outcomes, we introduce a two-dimensional vector space with two basis states.</p>
+  <div class="equation">|1⟩ = (1, 0)<sup>T</sup> &nbsp;&nbsp; |2⟩ = (0, 1)<sup>T</sup></div>
+  <p>A general state is a linear combination of these basis states:</p>
+  <div class="equation">|ψ⟩ = α|1⟩ + β|2⟩</div>
+  <p>For a normalized state, the amplitudes satisfy:</p>
+  <div class="equation">|α|² + |β|² = 1</div>
+  <div class="prompt"><b>Explore:</b> Change the real amplitudes below. How does the probability associated with each basis outcome change?</div>
+ </article>
+ <div class="visual">
+  <h3>Build a normalized two-state vector</h3>
+  <div class="controls"><label>α: <span class="value" id="alphaVal">0.71</span></label><input id="alpha" type="range" min="0" max="1" step=".01" value=".707"><label>β: <span class="value" id="betaVal">0.71</span></label><input id="beta" type="range" min="0" max="1" step=".01" value=".707"></div>
+  <div class="readout" id="stateReadout"></div>
+  <canvas id="stateCanvas" width="700" height="260"></canvas>
+  <div class="small">For this introductory activity, α and β are real and non-negative. Complex amplitudes can be explored later.</div>
+ </div>
+</section>
+
+<section class="stage" data-title="Algebraic model">
+ <article class="panel">
+  <h2>06 · Algebraic representation</h2>
+  <p>An observable is represented by an operator. In the basis of the two measurement states, write:</p>
+  <div class="equation">M<sub>z</sub> = [ μ<sub>1</sub> &nbsp; 0 ; 0 &nbsp; μ<sub>2</sub> ]</div>
+  <p>When the operator acts on a basis state, it returns that state multiplied by its corresponding eigenvalue.</p>
+  <div class="equation">M<sub>z</sub>|1⟩ = μ<sub>1</sub>|1⟩</div>
+  <div class="equation">M<sub>z</sub>|2⟩ = μ<sub>2</sub>|2⟩</div>
+  <p>The eigenvalues are the possible measurement outcomes. For |ψ⟩ = α|1⟩ + β|2⟩, the corresponding probabilities are |α|² and |β|².</p>
+  <div class="prompt"><b>Check your understanding:</b> Why are the diagonal entries the possible outcomes in this basis?</div>
+ </article>
+ <div class="visual">
+  <h3>Measurement probabilities</h3>
+  <div class="controls"><label>Probability amplitude α: <span class="value" id="ampVal">0.60</span></label><input id="amp" type="range" min="0" max="1" step=".01" value=".6"></div>
+  <div class="readout" id="probReadout"></div>
+  <canvas id="probCanvas" width="700" height="260"></canvas>
+ </div>
+</section>
+
+<section class="stage" data-title="Spin">
+ <article class="panel">
+  <h2>07 · Physical interpretation: spin</h2>
+  <p>We can now connect the two-state mathematical model to the physical properties of the silver atom.</p>
+  <ul><li>Silver has electronic configuration [Kr] 4d<sup>10</sup> 5s<sup>1</sup>.</li><li>The 5s electron is unpaired.</li><li>Its orbital angular momentum is L = 0.</li><li>The relevant two-valued angular-momentum degree of freedom is the electron's intrinsic spin, with s = 1/2.</li></ul>
+  <div class="equation">S<sub>z</sub> = ± ℏ/2</div>
+  <p>Spin is an intrinsic quantum property; it is not a tiny sphere literally rotating about its axis.</p>
+  <div class="prompt"><b>Explore:</b> What changes when the measurement direction is rotated away from the z-axis?</div>
+ </article>
+ <div class="visual">
+  <h3>Spin measurement along a chosen direction</h3>
+  <div class="controls"><label>Angle θ from the z-axis: <span class="value" id="angleVal">0°</span></label><input id="angle" type="range" min="0" max="180" value="0"></div>
+  <svg viewBox="0 0 600 270"><path d="M120 220 V35 M120 220 H480" stroke="#8193ad" stroke-width="2"/><path d="M120 220 L120 40" stroke="#2864d7" stroke-width="4"/><path id="spinAxis" d="M120 220 L120 55" stroke="#d84d4d" stroke-width="5"/><path d="M120 220 A70 70 0 0 1 190 220" fill="none" stroke="#9aabc1" stroke-width="2"/><text x="105" y="30" fill="#2864d7" font-size="16">z</text><text x="490" y="225" fill="#53647b" font-size="16">x</text><text x="205" y="205" fill="#53647b" font-size="14">θ</text></svg>
+  <div class="readout" id="spinReadout"></div>
+ </div>
+</section>
+
+<section class="stage" data-title="Computational">
+ <article class="panel">
+  <h2>08 · Computational exploration</h2>
+  <p>Use the measurement angle to predict the probability of each outcome. Then simulate many measurements and compare the observed frequencies with the theoretical probabilities.</p>
+  <div class="equation">P(+) = cos²(θ/2) &nbsp;&nbsp; P(−) = sin²(θ/2)</div>
+  <div class="prompt"><b>Investigate:</b> How many measurements are needed before the simulated frequencies become close to the theoretical probabilities?</div>
+  <div class="controls"><label>Measurement angle θ: <span class="value" id="simAngleVal">45°</span></label><input id="simAngle" type="range" min="0" max="180" value="45"><label>Number of atoms: <span class="value" id="shotsVal">1000</span></label><input id="shots" type="range" min="10" max="5000" step="10" value="1000"></div>
+  <div class="actions"><button id="runSim">Run simulation</button></div>
+ </article>
+ <div class="visual">
+  <h3>Simulated measurement outcomes</h3>
+  <div class="readout" id="simReadout">Press “Run simulation” to generate a sample.</div>
+  <canvas id="simCanvas" width="700" height="260"></canvas>
+  <p class="small">This is a statistical simulation of repeated measurements, not a simulation of the detailed atomic trajectories inside the magnet.</p>
+ </div>
+</section>
+</main>
+<div class="stagefooter"><button id="prev" disabled>← Previous</button><span class="small" id="progress">Stage 1 of 8</span><button id="next">Next stage →</button></div>
+<script>
+const stages=[...document.querySelectorAll('.stage')], nav=document.getElementById('nav');let current=0;
+stages.forEach((s,i)=>{let b=document.createElement('button');b.textContent=`${String(i+1).padStart(2,'0')} ${s.dataset.title}`;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){current=Math.max(0,Math.min(stages.length-1,i));stages.forEach((s,j)=>s.classList.toggle('active',j===current));[...nav.children].forEach((b,j)=>b.classList.toggle('active',j===current));document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===stages.length-1;document.getElementById('progress').textContent=`Stage ${current+1} of ${stages.length}`;window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('prev').onclick=()=>show(current-1);document.getElementById('next').onclick=()=>show(current+1);
+const $=id=>document.getElementById(id);
+function drawBars(canvas,values,labels){let c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);c.strokeStyle='#9aabc1';c.beginPath();c.moveTo(55,20);c.lineTo(55,h-42);c.lineTo(w-20,h-42);c.stroke();let max=Math.max(1,...values);values.forEach((v,i)=>{let x=100+i*(w-180)/values.length,bw=Math.max(3,(w-230)/values.length*.65),bh=(h-90)*v/max;c.fillStyle=i%2?'#d84d4d':'#2864d7';c.fillRect(x,h-42-bh,bw,bh);c.fillStyle='#34445c';c.font='15px Arial';c.fillText(labels[i],x-4,h-15)})}
+function updateReality(){let v=+$('gradientReality').value/100;$('grVal').textContent=(v*3).toFixed(1);let spread=3+v*70,active=v>.03;$('upperBeam').setAttribute('d',`M370 195 Q470 ${195-spread*.45} 585 ${195-spread}`);$('lowerBeam').setAttribute('d',`M370 195 Q470 ${195+spread*.45} 585 ${195+spread}`);$('spotTop').setAttribute('cy',195-spread);$('spotBottom').setAttribute('cy',195+spread);$('spotTop').setAttribute('r',active?8:0);$('spotBottom').setAttribute('r',active?8:0);$('realityReadout').textContent=active?'The schematic shows two separated groups of detected atoms as the field gradient is increased.':'With no gradient, the beam remains undeflected.'}
+$('gradientReality').oninput=updateReality;updateReality();
+$('ideal').oninput=()=>{let v=+$('ideal').value/100;$('idealVal').textContent=Math.round(v*100)+'%';$('detailed').style.opacity=1-v;$('idealized').style.opacity=v;$('idealReadout').textContent=v<.35?'The detailed apparatus is still visible.':v<.75?'Some experimental details have been removed; the essential geometry remains.':'The apparatus is represented by a simplified ideal model.'};
+function updateDeflection(){let mu=+$('mu').value,g=+$('field').value,t=+$('time').value,val=.5*mu*g*t*t;$('muVal').textContent=mu.toFixed(1);$('fieldVal').textContent=g.toFixed(1);$('timeVal').textContent=t.toFixed(1);$('deflection').textContent='z ∝ '+val.toFixed(3);let dy=Math.max(-65,Math.min(65,val*30));$('classicalArrow').setAttribute('d',`M350 95 V${95-dy}`);$('classicalHead').setAttribute('d',dy>=0?`M342 ${95-dy+10} L350 ${95-dy-4} L358 ${95-dy+10}`:`M342 ${95-dy-10} L350 ${95-dy+4} L358 ${95-dy-10}`)}
+['mu','field','time'].forEach(id=>$(id).oninput=updateDeflection);updateDeflection();
+function distribution(kind){let c=$('distribution'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#8193ad';ctx.beginPath();ctx.moveTo(35,h-35);ctx.lineTo(w-20,h-35);ctx.stroke();ctx.fillStyle='#53647b';ctx.font='15px Arial';ctx.fillText('Vertical position on detector',w/2-75,h-8);if(kind==='classical'){for(let i=0;i<800;i++){let x=50+Math.random()*(w-100),y=h-45-Math.exp(-Math.pow((x-w/2)/(w*.23),2))*140-Math.random()*30;ctx.fillStyle='#2864d7';ctx.fillRect(x,y,2,2)}$('distributionText').textContent='Classical model: a continuous spread of deflections is expected for a range of μz values.'}else{for(let i=0;i<250;i++){for(let x of [w*.36,w*.68]){let y=45+Math.random()*(h-100);ctx.fillStyle=x<w/2?'#2864d7':'#d84d4d';ctx.fillRect(x+(Math.random()-.5)*18,y,3,3)}}$('distributionText').textContent='Experiment: two separated groups are observed for the silver-atom beam.'}}
+$('classicalBtn').onclick=()=>distribution('classical');$('quantumBtn').onclick=()=>distribution('quantum');distribution('classical');
+function updateState(){let a=+$('alpha').value,b=+$('beta').value,n=Math.hypot(a,b)||1;a/=n;b/=n;$('alphaVal').textContent=a.toFixed(2);$('betaVal').textContent=b.toFixed(2);$('stateReadout').innerHTML=`Normalized amplitudes: α = ${a.toFixed(3)}, β = ${b.toFixed(3)}<br>Probabilities: |α|² = ${(a*a).toFixed(3)}, |β|² = ${(b*b).toFixed(3)}<br>Check: ${(a*a+b*b).toFixed(3)}`;drawBars($('stateCanvas'),[a*a,b*b],['Outcome 1','Outcome 2'])}
+$('alpha').oninput=updateState;$('beta').oninput=updateState;updateState();
+function updateProb(){let a=+$('amp').value,b=Math.sqrt(1-a*a);$('ampVal').textContent=a.toFixed(2);$('probReadout').innerHTML=`P(μ₁) = |α|² = ${(a*a).toFixed(3)}<br>P(μ₂) = |β|² = ${(b*b).toFixed(3)}<br>Total probability = 1.000`;drawBars($('probCanvas'),[a*a,b*b],['μ₁','μ₂'])}
+$('amp').oninput=updateProb;updateProb();
+function spin(){let d=+$('angle').value,rad=d*Math.PI/180;$('angleVal').textContent=d+'°';$('spinAxis').setAttribute('d',`M120 220 L${120+165*Math.sin(rad)} ${220-165*Math.cos(rad)}`);$('spinReadout').innerHTML=`P(+) = cos²(θ/2) = ${(Math.cos(rad/2)**2).toFixed(3)}<br>P(−) = sin²(θ/2) = ${(Math.sin(rad/2)**2).toFixed(3)}`}
+$('angle').oninput=spin;spin();
+function simulate(){let d=+$('simAngle').value,shots=+$('shots').value,p=Math.cos(d*Math.PI/360)**2,plus=0;for(let i=0;i<shots;i++)if(Math.random()<p)plus++;let minus=shots-plus;$('simAngleVal').textContent=d+'°';$('shotsVal').textContent=shots;$('simReadout').innerHTML=`Theoretical P(+) = ${p.toFixed(3)}; simulated frequency = ${(plus/shots).toFixed(3)} (${plus} atoms)<br>Theoretical P(−) = ${(1-p).toFixed(3)}; simulated frequency = ${(minus/shots).toFixed(3)} (${minus} atoms)`;drawBars($('simCanvas'),[plus,minus],['+ outcome','− outcome'])}
+$('simAngle').oninput=()=>{$('simAngleVal').textContent=$('simAngle').value+'°'};$('shots').oninput=()=>{$('shotsVal').textContent=$('shots').value};$('runSim').onclick=simulate;
+</script>
+</body></html>
